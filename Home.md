@@ -18,7 +18,7 @@ Welcome to the Mastering Microservices with Java wiki!
     ```
     docker pull docker.elastic.co/kibana/kibana:5.5.1
     ```
-4. Pull zipkin image. I prefer to run its jar. So, downloaded its jar.
+4. Pull zipkin image. I prefer its jar. So, downloaded jar.
     ```
     docker pull openzipkin/zipkin
     ```
@@ -50,7 +50,7 @@ Welcome to the Mastering Microservices with Java wiki!
         <version>1.1.9</version>
     </dependency>
     ```
-7. Add logback.xml to src/main  /resources:
+7. Add logback.xml to src/main/resources:
     ```
     <?xml version="1.0" encoding="UTF-8"?>
     <configuration debug="true">
@@ -134,9 +134,24 @@ Welcome to the Mastering Microservices with Java wiki!
     ```
     docker-compose -f docker-compose-elk.yml up -d
     ```
-    additional copy the pipleline conf inside container and restart logstash container.
+    If volume is not used and environment pipeline does not work. Then, you can copy the pipleline conf inside container and restart logstash container.
     ```
-    docker cp pipleline/logstash.conf 305321857e9f:/usr/share/logstash/pipeline
+    docker cp pipleline/logstash.conf <logstash container id>:/usr/share/logstash/pipeline
+    ```
+    pipeline/logstash.conf:
+    ```
+    input {
+      tcp {
+        port => 5001
+        codec => "json"
+      }
+    }
+    
+    output {
+      elasticsearch {
+        hosts => "elasticsearch:9200"
+      }
+    }
     ```
     ```
     java -jar <path to microservice jar>
@@ -149,7 +164,7 @@ Welcome to the Mastering Microservices with Java wiki!
    ```
    http://192.168.99.100:9200/
    ```
-   To check if indices are done or not:
+   To check if indexes are created or not:
    ```
    http://192.168.99.100:9200/_cat/indices?v
    or
